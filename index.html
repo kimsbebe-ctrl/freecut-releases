@@ -110,6 +110,16 @@ footer{padding:28px max(5vw,16px) 40px;font-size:15px;color:var(--soft)}footer p
   };
   $('play').onclick = () => setPlaying(!playing);
   buttons.forEach(b => { b.onclick = () => { manual = Number(b.dataset.cam); show(manual); }; });
+  // 다운로드 버튼이 최신 설치 파일을 바로 받게 한다. 확인하지 못하면 다운로드 페이지를 연다.
+  const repo = 'kimsbebe-ctrl/freecut-releases', page = 'https://github.com/' + repo + '/releases/';
+  fetch('https://api.github.com/repos/' + repo + '/releases/latest').then(r => r.ok ? r.json() : null).then(release => {
+    const file = release && release.assets.find(a => /^Freecut-Setup-[\d.]+\.exe$/.test(a.name));
+    if (!file || !file.browser_download_url.startsWith(page + 'download/')) return;
+    document.querySelectorAll('a[href="' + page + 'latest"]').forEach(a => { a.href = file.browser_download_url; });
+    document.querySelectorAll('.how').forEach(p => {
+      p.textContent = '누르면 설치 파일을 바로 받습니다. 버전 ' + release.tag_name.replace('v', '') + ', 약 ' + Math.round(file.size / 1e6) + 'MB';
+    });
+  }).catch(() => {});
   draw();
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches) setPlaying(true);
 }
